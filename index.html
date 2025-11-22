@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engineering Math Exam: The Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f0f2f5; margin: 0; color: #333; }
+        
+        /* Main Header */
+        header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white; padding: 40px 20px; text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        header h1 { margin: 0; font-size: 2.5em; }
+        header p { font-size: 1.2em; opacity: 0.9; margin-top: 10px; }
+
+        .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+
+        /* Menu Selection Screen */
+        #menu-screen { text-align: center; padding: 20px; }
+        .topic-btn {
+            display: block; width: 100%; max-width: 500px; margin: 20px auto;
+            padding: 20px; font-size: 1.2em; font-weight: bold;
+            border: none; border-radius: 15px; cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            color: white; text-align: left; position: relative;
+            overflow: hidden;
+        }
+        .topic-btn:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        
+        .btn-seq { background: linear-gradient(45deg, #e67e22, #d35400); }
+        .btn-graph { background: linear-gradient(45deg, #8e44ad, #9b59b6); }
+        
+        .topic-icon { font-size: 2em; float: right; opacity: 0.5; }
+        .topic-desc { font-size: 0.8em; opacity: 0.9; font-weight: normal; display: block; margin-top: 5px; }
+
+        /* Quiz Screen */
+        #quiz-screen { display: none; }
+        .nav-bar { margin-bottom: 20px; }
+        .back-btn { 
+            background: #95a5a6; color: white; border: none; padding: 8px 15px; 
+            border-radius: 5px; cursor: pointer; font-size: 0.9em;
+        }
+        
+        .question-card {
+            background: white; border-radius: 12px; padding: 25px; margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: transform 0.2s;
+        }
+        .seq-theme { border-left: 6px solid #d35400; }
+        .graph-theme { border-left: 6px solid #8e44ad; }
+        
+        /* SVG Styling */
+        .svg-container { 
+            text-align: center; margin: 15px 0; 
+            background: #fff; border: 1px solid #eee; border-radius: 8px; padding: 10px;
+        }
+        svg { max-width: 100%; height: auto; max-height: 200px; }
+        .node { fill: #3498db; stroke: #2980b9; stroke-width: 2px; }
+        .edge { stroke: #2c3e50; stroke-width: 2px; }
+        .edge-weight { fill: #e74c3c; font-weight: bold; font-size: 14px; }
+        
+        .options label {
+            display: block; background: #f8f9fa; padding: 15px; margin-bottom: 10px;
+            border-radius: 8px; cursor: pointer; border: 1px solid #e9ecef; transition: all 0.2s;
+        }
+        .options label:hover { background-color: #ecf0f1; }
+
+        .btn-container { text-align: center; margin: 50px 0; }
+        .submit-btn { 
+            padding: 15px 50px; font-size: 18px; font-weight: bold; cursor: pointer; 
+            border: none; border-radius: 50px; color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .feedback, .rationale { display: none; margin-top: 15px; padding: 15px; border-radius: 8px; }
+        .correct-feedback { background-color: #d4edda; color: #155724; }
+        .incorrect-feedback { background-color: #f8d7da; color: #721c24; }
+        .rationale { background-color: #fff3cd; color: #555; font-style: italic; }
+        
+        .score-box {
+            position: fixed; bottom: 20px; right: 20px; background: #2c3e50; color: white;
+            padding: 20px; border-radius: 12px; display: none; z-index: 1000;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Engineering Math Exam</h1>
+        <p>Interactive Quiz Hub</p>
+    </header>
+    
+    <div class="container">
+        
+        <div id="menu-screen">
+            <h2>Choose a Topic:</h2>
+            
+            <button class="topic-btn btn-seq" onclick="startQuiz('sequence')">
+                <span class="topic-icon">∑</span>
+                1. Sequences & Series
+                <span class="topic-desc">50 Questions • Calculus/Analysis</span>
+            </button>
+            
+            <button class="topic-btn btn-graph" onclick="startQuiz('graph')">
+                <span class="topic-icon">☊</span>
+                2. Graph Theory
+                <span class="topic-desc">50 Questions • Networks/Algorithms</span>
+            </button>
+        </div>
+
+        <div id="quiz-screen">
+            <div class="nav-bar">
+                <button class="back-btn" onclick="location.reload()">← Back to Menu</button>
+                <span id="quiz-title" style="float:right; font-weight:bold; color:#7f8c8d;"></span>
+            </div>
+            <div id="questions-container"></div>
+            
+            <div class="btn-container">
+                <button id="submit-btn" class="submit-btn" onclick="submitExam()">Submit Answers</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="sticky-score" class="score-box"></div>
+
+    <script>
+        // ================= DATA =================
+        const allData = {
+            sequence: [
+                { q: "Mathematically, what is the definition of a 'Sequence'?", options: ["Function domain is Z+", "Sum of numbers", "Continuous function", "No solution eq"], ans: 0, expl: "A sequence is an ordered list f(n)=a_n." },
+                { q: "In \\( a_n \\), what does \\( n \\) represent?", options: ["Sum", "Limit", "Index/Position", "Ratio"], ans: 2, expl: "n is the position." },
+                { q: "General term for: 1/2, 2/3, 3/4...", options: ["n/(n+1)", "(n-1)/n", "1/(n+1)", "n/2n"], ans: 0, expl: "Top is n, bottom is n+1." },
+                { q: "If \\( \\lim a_n = L \\) (finite), it is:", options: ["Divergent", "Convergent", "Geometric", "Null"], ans: 1, expl: "Converges to a limit." },
+                { q: "Definition of 'Infinite Series'?", options: ["List of numbers", "Sum of sequence", "Limit of term", "Shapes"], ans: 1, expl: "Series is the sum." },
+                { q: "Partial Sum \\( S_n \\) is:", options: ["nth term", "Sum of first n terms", "Sum to infinity", "Infinite sum"], ans: 1, expl: "Sum from 1 to n." },
+                { q: "Geometric Series \\( \\sum ar^{n-1} \\) converges if:", options: ["|r|>1", "r=1", "|r|<1", "r=0"], ans: 2, expl: "|r| must be < 1." },
+                { q: "Sum of: 3 + 1.5 + 0.75...", options: ["4.5", "6", "9", "Divergent"], ans: 1, expl: "a=3, r=0.5. Sum=6." },
+                { q: "Harmonic Series is:", options: ["\\( \\sum 1/n \\)", "\\( \\sum 1/n^2 \\)", "\\( \\sum (-1)^n/n \\)", "\\( \\sum n \\)"], ans: 0, expl: "Sum of 1/n." },
+                { q: "Harmonic Series \\( \\sum 1/n \\) converges or diverges?", options: ["Converges", "Diverges", "To 1", "To 0"], ans: 1, expl: "Diverges." },
+                { q: "Divergence Test: If \\( \\lim a_n \\neq 0 \\)...", options: ["Converges", "Inconclusive", "Diverges", "Absolute"], ans: 2, expl: "Terms must go to 0 to converge." },
+                { q: "Evaluate \\( \\sum n/(2n+1) \\) (Div. Test)", options: ["Converges", "Diverges", "Inconclusive", "Conditionally"], ans: 1, expl: "Limit is 1/2 != 0." },
+                { q: "Integral Test \\( f(x) \\) must be:", options: ["Cont., Pos., Decr.", "Neg., Incr.", "Pos., Incr.", "Alt."], ans: 0, expl: "Positive and Decreasing." },
+                { q: "P-Series \\( \\sum 1/n^p \\) converges if:", options: ["p>=1", "p<1", "p>1", "|p|<1"], ans: 2, expl: "p must be > 1." },
+                { q: "\\( \\sum 1/\\sqrt{n} \\) status?", options: ["Converges", "Diverges", "Inconclusive", "None"], ans: 1, expl: "p=0.5, Diverges." },
+                { q: "Test using \\( \\lim a_n/b_n = c \\)?", options: ["Direct Comp", "Limit Comp", "Ratio", "Root"], ans: 1, expl: "Limit Comparison Test." },
+                { q: "Direct Comp: 0 <= a <= b, b converges -> ?", options: ["a diverges", "a converges", "Inconclusive", "0"], ans: 1, expl: "Smaller than finite is finite." },
+                { q: "Direct Comp: 0 <= b <= a, b diverges -> ?", options: ["a converges", "a diverges", "Inconclusive", "Neg"], ans: 1, expl: "Larger than infinite is infinite." },
+                { q: "Ratio Test L < 1:", options: ["Diverges", "Inconclusive", "Converges Abs", "Conditionally"], ans: 2, expl: "Converges Absolutely." },
+                { q: "Ratio Test best for:", options: ["Polynomials", "Factorials", "Logs", "P-series"], ans: 1, expl: "Factorials/Exponentials." },
+                { q: "Ratio Test L = 1:", options: ["Converges", "Diverges", "Inconclusive", "Abs"], ans: 2, expl: "Fails." },
+                { q: "Root Test uses limit of:", options: ["Ratio", "Integral", "nth root", "Square"], ans: 2, expl: "nth root of term." },
+                { q: "Absolute Convergence:", options: ["sum a converges", "sum |a| converges", "lim 0", "positive"], ans: 1, expl: "Converges with absolute values." },
+                { q: "Conditional Convergence:", options: ["sum |a| converges", "sum a conv, sum |a| div", "sum a div", "L<1"], ans: 1, expl: "Only converges due to signs." },
+                { q: "Alternating Series term:", options: ["(-1)^n", "n!", "sin n", "e^n"], ans: 0, expl: "(-1)^n flips signs." },
+                { q: "AST requirements:", options: ["Increase", "Decrease to 0", "Constant", "Oscillate"], ans: 1, expl: "Decrease and limit to 0." },
+                { q: "Alt. Harmonic Series:", options: ["Diverges", "Conv Abs", "Conv Cond", "Oscillates"], ans: 2, expl: "Converges conditionally." },
+                { q: "Test for \\( \\sum 1/(n^2+5) \\):", options: ["Ratio", "Root", "Comp w/ 1/n^2", "Div Test"], ans: 2, expl: "Compare to P-series." },
+                { q: "Ratio Limit \\( \\sum 3^n/n! \\):", options: ["3", "1", "Inf", "0"], ans: 3, expl: "Factorial beats exp." },
+                { q: "Does \\( \\sum 3^n/n! \\) converge?", options: ["Yes", "No", "Maybe", "Cond"], ans: 0, expl: "Yes, L=0." },
+                { q: "0! equals:", options: ["0", "1", "Undef", "Inf"], ans: 1, expl: "Defined as 1." },
+                { q: "\\( \\lim (1+1/n)^n \\):", options: ["1", "0", "e", "Inf"], ans: 2, expl: "Euler's number." },
+                { q: "Test for \\( (\\frac{2n+1}{3n-1})^n \\):", options: ["Ratio", "Root", "Int", "P"], ans: 1, expl: "Root test removes power n." },
+                { q: "Root Limit for above:", options: ["2/3", "3/2", "0", "1"], ans: 0, expl: "Coeffs 2/3." },
+                { q: "Does it converge?", options: ["Yes", "No", "Inc", "Cond"], ans: 0, expl: "2/3 < 1." },
+                { q: "Divergent P-series:", options: ["1/n^0.9", "1/n^1.1", "1/n^2", "1/n^3"], ans: 0, expl: "p <= 1." },
+                { q: "Simplify \\( (n+2)!/n! \\):", options: ["n+2", "(n+2)(n+1)", "n^2+2", "2!"], ans: 1, expl: "Expands to (n+2)(n+1)." },
+                { q: "\\( \\sum \\cos(n\\pi) \\):", options: ["Converges", "Diverges", "To 0", "To -1"], ans: 1, expl: "Oscillates -1, 1." },
+                { q: "Telescoping Series:", options: ["Larger", "Cancels middle", "Telescope", "Integral"], ans: 1, expl: "Terms cancel out." },
+                { q: "Sum \\( \\sum (1/n - 1/(n+1)) \\):", options: ["0", "1", "Inf", "0.5"], ans: 1, expl: "1 - 0 = 1." },
+                { q: "\\( \\sum 5(4/3)^{n-1} \\):", options: ["Conv Geo", "Div Geo", "P-series", "Harmonic"], ans: 1, expl: "r=4/3 > 1." },
+                { q: "Ratio Test L=0.8:", options: ["Converges", "Diverges", "Inc", "0.8"], ans: 0, expl: "L < 1." },
+                { q: "Diverges by Div Test:", options: ["1/n", "1/n^2", "n^2/(n^2+1)", "e^-n"], ans: 2, expl: "Limit is 1 != 0." },
+                { q: "Integral Test u-sub for \\( 1/(n \\ln n) \\):", options: ["x", "ln x", "1/x", "e^x"], ans: 1, expl: "u = ln x." },
+                { q: "Integral result:", options: ["Finite", "Infinite", "0", "1"], ans: 1, expl: "ln(ln x) -> inf." },
+                { q: "Remove 100 terms:", options: ["Changes conv", "No change", "Linear", "r change"], ans: 1, expl: "Tail matters." },
+                { q: "Compare \\( \\sin^2 n / n^2 \\) with:", options: ["1/n", "1/n^2", "n^2", "-1^n"], ans: 1, expl: "Bounded by 1/n^2." },
+                { q: "\\( 1000^n / n! \\) converges because:", options: ["Exp > Fac", "Fac > Exp", "Geo", "Const"], ans: 1, expl: "Factorial dominates." },
+                { q: "Engineering use:", options: ["Algebra", "Stability check", "Exact sums", "Integrals"], ans: 1, expl: "Stability." },
+                { q: "0.999... = 1?", options: ["No", "Yes", "Almost", "Undef"], ans: 1, expl: "Yes, geo series." }
+            ],
+            
+            graph: [
+                { q: "Graph G=(V,E). V represents:", options: ["Vectors", "Values", "Vertices (Nodes)", "Variables"], ans: 2, expl: "V=Vertices, E=Edges." },
+                { q: "Edges in network represent:", options: ["Data Centers", "Comm Links", "Computers", "Users"], ans: 1, expl: "Links/Cables." },
+                { q: "Degree of vertex is:", options: ["Num of edges incident", "Num of vertices", "Longest path", "Weight"], ans: 0, expl: "Count of connections." },
+                { q: "Handshaking Theorem Sum of degrees:", options: ["|E|", "2|E|", "|V|", "2|V|"], ans: 1, expl: "2 * Edges." },
+                { q: "Vertex degree 0:", options: ["Pendant", "Isolated", "Null", "Root"], ans: 1, expl: "No connections." },
+                { q: "Vertex degree 1:", options: ["Pendant", "Isolated", "Leaf", "Branch"], ans: 0, expl: "Leaf node." },
+                { q: "Identify this topology:", svg: "star", options: ["Ring", "Bus", "Star", "Mesh"], ans: 2, expl: "A central node connected to all others." },
+                { q: "K_1,n matches which topology?", options: ["Ring", "Star", "Line", "Fully"], ans: 1, expl: "Star graph." },
+                { q: "Simple Graph:", options: ["No loops/parallel", "Few vertices", "Straight lines", "No cycles"], ans: 0, expl: "Basic definition." },
+                { q: "Identify graph K5:", svg: "k5", options: ["Cycle", "Complete K5", "Bipartite", "Star"], ans: 1, expl: "Every node connected to every other node." },
+                { q: "Edges in K_n:", options: ["n", "n(n-1)", "n(n-1)/2", "2n"], ans: 2, expl: "Combination C(n,2)." },
+                { q: "Bipartite Graph condition:", options: ["Edges within sets", "Edges between V1-V2 only", "All connected", "2 components"], ans: 1, expl: "No internal edges." },
+                { q: "Is Triangle (C3) bipartite?", svg: "triangle", options: ["Yes", "No"], ans: 1, expl: "Odd cycle cannot be bipartite." },
+                { q: "Max edges in Bipartite m,n:", options: ["m+n", "m*n", "m^n", "(m+n)/2"], ans: 1, expl: "Complete Bipartite." },
+                { q: "Adjacency Matrix size:", options: ["|V|x|E|", "|V|x|V|", "|E|x|E|", "|E|x|V|"], ans: 1, expl: "Vertex to Vertex." },
+                { q: "A_ij = 1 means:", options: ["Connected", "Weight 1", "Path 1", "Same node"], ans: 0, expl: "Edge exists." },
+                { q: "Undirected Adjacency Matrix is:", options: ["Symmetric", "Skew", "Identity", "Diagonal"], ans: 0, expl: "Mirror image." },
+                { q: "Incidence Matrix size:", options: ["|V|x|V|", "|E|x|E|", "|V|x|E|", "|E|x|V|"], ans: 2, expl: "Vertex vs Edge." },
+                { q: "Weighted graph edge has:", options: ["Direction", "Value/Cost", "Color", "Label"], ans: 1, expl: "Numerical weight." },
+                { q: "Walk is:", options: ["No repeat edges", "Seq of nodes/edges", "Shortest", "Remove edge"], ans: 1, expl: "General movement." },
+                { q: "Path vs Walk:", options: ["Path=No repeat vertices", "Path=Return start", "Path=Inf", "Path=All edges"], ans: 0, expl: "Simple path." },
+                { q: "Tree is:", options: ["Connected Acyclic", "Disconnected Cycle", "Complete", "Weighted"], ans: 0, expl: "No cycles, connected." },
+                { q: "Forest is:", options: ["Rooted", "Disjoint trees", "Cycle", "Weighted"], ans: 1, expl: "Collection of trees." },
+                { q: "Edges in Tree with n nodes:", options: ["n", "n-1", "n+1", "2n"], ans: 1, expl: "n-1 edges." },
+                { q: "Spanning Tree:", options: ["Subgraph containing all V", "Any tree", "All edges", "Longest path"], ans: 0, expl: "Spans all vertices." },
+                { q: "MST stands for:", options: ["Max Span", "Min Spanning Tree", "Most Simple", "Matrix"], ans: 1, expl: "Min weight." },
+                { q: "Prim's Algorithm:", options: ["Kruskal", "Grows from node", "Dijkstra", "DFS"], ans: 1, expl: "Vertex based." },
+                { q: "Kruskal's Algorithm:", options: ["Sorts edges", "Grows node", "BFS", "Bellman"], ans: 0, expl: "Edge based." },
+                { q: "Prim's Complexity:", options: ["O(V^2)", "O(1)", "O(V)", "O(logV)"], ans: 0, expl: "Basic implementation." },
+                { q: "Kruskal's Complexity:", options: ["O(E log E)", "O(V)", "O(V^3)", "O(1)"], ans: 0, expl: "Sorting edges." },
+                { q: "One cut stops network:", svg: "ring", options: ["Star", "Ring", "Mesh", "Tree"], ans: 1, expl: "Ring topology failure." },
+                { q: "Star central node:", options: ["Hub/Switch", "Terminator", "Token", "Client"], ans: 0, expl: "Controller." },
+                { q: "Hybrid Topology:", options: ["Combination", "Complex", "Dual", "Compound"], ans: 0, expl: "Mix of types." },
+                { q: "TSP problem:", options: ["Shortest cycle visiting all", "Shortest path", "MST", "Max flow"], ans: 0, expl: "Hamiltonian cycle." },
+                { q: "Graph Apps:", options: ["Cancer", "Face", "Protein", "All"], ans: 3, expl: "Various fields." },
+                { q: "Degs 2,3,3,4 possible?", options: ["Yes", "No", "Multi", "Dir"], ans: 0, expl: "Sum=12 (even)." },
+                { q: "Sum of degrees is:", options: ["Odd", "Even", "Prime", "Neg"], ans: 1, expl: "2|E|." },
+                { q: "Edges in C_n:", options: ["n-1", "n", "n+1", "2n"], ans: 1, expl: "Cycle has n edges." },
+                { q: "Center deg in Wheel W_n:", options: ["3", "n", "n-1", "1"], ans: 1, expl: "Connects to all outer." },
+                { q: "Subgraph condition:", options: ["Subset of V and E", "Same V", "Same E", "Tree"], ans: 0, expl: "Subset." },
+                { q: "Spanning Subgraph:", options: ["All V", "All E", "Cycle", "No E"], ans: 0, expl: "Same vertices." },
+                { q: "Adj Matrix Row Sum:", options: ["Degree", "Edges", "Weight", "Loops"], ans: 0, expl: "Connections count." },
+                { q: "Adj Matrix Diagonal:", options: ["Loop", "Bridge", "Path", "Error"], ans: 0, expl: "Self connection." },
+                { q: "Prim's iterations:", options: ["V-1", "V", "E", "Inf"], ans: 0, expl: "Adds V-1 edges." },
+                { q: "Spanning Tree for Disconnected?", options: ["No", "Yes", "Weighted", "Undir"], ans: 0, expl: "Impossible." },
+                { q: "Multiple edges allowed in:", options: ["Multigraph", "Simple", "Tree", "Cycle"], ans: 0, expl: "Definition." },
+                { q: "Concept of Weighted Graph:", svg: "weighted", options: ["Shortest Path", "MST", "Max Flow", "Color"], ans: 1, expl: "Connect all with min cost." },
+                { q: "Adj Matrix good for:", options: ["Dense", "Sparse", "Trees", "Null"], ans: 0, expl: "Space is V^2." },
+                { q: "Incidence Matrix values:", options: ["0/1", "Weights", "Colors", "Names"], ans: 0, expl: "Binary." },
+                { q: "Unidirectional Ring:", options: ["Directed Cycle", "Tree", "Star", "Complete"], ans: 0, expl: "Directed edges." }
+            ]
+        };
+
+        // SVG Generator Function (Embedded images)
+        function getSvg(type) {
+            const w = 200, h = 200;
+            if (type === 'star') {
+                return `<svg viewBox="0 0 200 200">
+                    <line x1="100" y1="100" x2="100" y2="20" class="edge"/>
+                    <line x1="100" y1="100" x2="180" y2="80" class="edge"/>
+                    <line x1="100" y1="100" x2="160" y2="170" class="edge"/>
+                    <line x1="100" y1="100" x2="40" y2="170" class="edge"/>
+                    <line x1="100" y1="100" x2="20" y2="80" class="edge"/>
+                    <circle cx="100" cy="100" r="15" class="node" fill="white"/>
+                    <circle cx="100" cy="20" r="10" class="node" fill="white"/>
+                    <circle cx="180" cy="80" r="10" class="node" fill="white"/>
+                    <circle cx="160" cy="170" r="10" class="node" fill="white"/>
+                    <circle cx="40" cy="170" r="10" class="node" fill="white"/>
+                    <circle cx="20" cy="80" r="10" class="node" fill="white"/>
+                </svg>`;
+            } else if (type === 'ring') {
+                return `<svg viewBox="0 0 200 200">
+                    <polygon points="100,20 180,80 150,170 50,170 20,80" class="edge" fill="none"/>
+                    <circle cx="100" cy="20" r="12" class="node" fill="white"/>
+                    <circle cx="180" cy="80" r="12" class="node" fill="white"/>
+                    <circle cx="150" cy="170" r="12" class="node" fill="white"/>
+                    <circle cx="50" cy="170" r="12" class="node" fill="white"/>
+                    <circle cx="20" cy="80" r="12" class="node" fill="white"/>
+                </svg>`;
+            } else if (type === 'k5') {
+                return `<svg viewBox="0 0 200 200">
+                    <path d="M100,20 L180,80 L150,170 L50,170 L20,80 Z" class="edge" fill="none"/>
+                    <line x1="100" y1="20" x2="150" y2="170" class="edge"/>
+                    <line x1="100" y1="20" x2="50" y2="170" class="edge"/>
+                    <line x1="180" y1="80" x2="50" y2="170" class="edge"/>
+                    <line x1="180" y1="80" x2="20" y2="80" class="edge"/>
+                    <line x1="150" y1="170" x2="20" y2="80" class="edge"/>
+                    <line x1="20" y1="80" x2="100" y2="20" class="edge"/> <line x1="180" y1="80" x2="150" y2="170" class="edge"/>
+                    <line x1="100" y1="20" x2="150" y2="170" class="edge"/>
+                    <line x1="100" y1="20" x2="50" y2="170" class="edge"/>
+                    
+                    <circle cx="100" cy="20" r="10" class="node" fill="white"/>
+                    <circle cx="180" cy="80" r="10" class="node" fill="white"/>
+                    <circle cx="150" cy="170" r="10" class="node" fill="white"/>
+                    <circle cx="50" cy="170" r="10" class="node" fill="white"/>
+                    <circle cx="20" cy="80" r="10" class="node" fill="white"/>
+                </svg>`;
+            } else if (type === 'triangle') {
+                return `<svg viewBox="0 0 200 200">
+                    <polygon points="100,30 170,160 30,160" class="edge" fill="none"/>
+                    <circle cx="100" cy="30" r="15" class="node" fill="white"/>
+                    <circle cx="170" cy="160" r="15" class="node" fill="white"/>
+                    <circle cx="30" cy="160" r="15" class="node" fill="white"/>
+                </svg>`;
+            } else if (type === 'weighted') {
+                return `<svg viewBox="0 0 200 200">
+                    <line x1="100" y1="30" x2="170" y2="160" class="edge"/>
+                    <line x1="170" y1="160" x2="30" y2="160" class="edge"/>
+                    <line x1="30" y1="160" x2="100" y2="30" class="edge"/>
+                    <text x="140" y="90" class="edge-weight">5</text>
+                    <text x="100" y="180" class="edge-weight">8</text>
+                    <text x="50" y="90" class="edge-weight">3</text>
+                    <circle cx="100" cy="30" r="12" class="node" fill="white"/>
+                    <circle cx="170" cy="160" r="12" class="node" fill="white"/>
+                    <circle cx="30" cy="160" r="12" class="node" fill="white"/>
+                </svg>`;
+            }
+            return '';
+        }
+
+        let currentTopic = '';
+
+        function startQuiz(topic) {
+            currentTopic = topic;
+            document.getElementById('menu-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'block';
+            
+            // Setup Theme
+            const title = topic === 'sequence' ? 'Sequences & Series' : 'Graph Theory';
+            document.getElementById('quiz-title').innerText = title;
+            
+            const submitBtn = document.getElementById('submit-btn');
+            if(topic === 'sequence') {
+                submitBtn.style.background = "linear-gradient(45deg, #e67e22, #d35400)";
+            } else {
+                submitBtn.style.background = "linear-gradient(45deg, #8e44ad, #9b59b6)";
+            }
+
+            renderQuestions(topic);
+        }
+
+        function renderQuestions(topic) {
+            const container = document.getElementById('questions-container');
+            const data = allData[topic];
+            let html = '';
+            
+            data.forEach((item, index) => {
+                const themeClass = topic === 'sequence' ? 'seq-theme' : 'graph-theme';
+                
+                // Check for SVG request
+                let imageHtml = '';
+                if (item.svg) {
+                    imageHtml = `<div class="svg-container">${getSvg(item.svg)}</div>`;
+                } else if (item.img) {
+                    imageHtml = `<img src="${item.img}" class="q-image">`;
+                }
+                
+                let optionsHtml = '';
+                item.options.forEach((opt, i) => {
+                    optionsHtml += `<label><input type="radio" name="q${index}" value="${i}"> ${opt}</label>`;
+                });
+
+                html += `
+                    <div class="question-card ${themeClass}">
+                        <div style="font-size:1.1em; font-weight:600; margin-bottom:10px;">${index + 1}. ${item.q}</div>
+                        ${imageHtml}
+                        <div class="options">${optionsHtml}</div>
+                        <div class="feedback" id="fb-${index}"></div>
+                        <div class="rationale" id="rat-${index}">Rationale: ${item.expl}</div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            MathJax.typeset();
+            document.getElementById('sticky-score').style.display = 'none';
+            document.getElementById('submit-btn').style.display = 'inline-block';
+        }
+
+        function submitExam() {
+            const data = allData[currentTopic];
+            let score = 0;
+            
+            data.forEach((item, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                const fb = document.getElementById(`fb-${index}`);
+                const rat = document.getElementById(`rat-${index}`);
+                
+                fb.style.display = 'block';
+                rat.style.display = 'block';
+                
+                if (selected) {
+                    const val = parseInt(selected.value);
+                    if (val === item.ans) {
+                        score++;
+                        fb.innerHTML = "✓ Correct!";
+                        fb.className = "feedback correct-feedback";
+                    } else {
+                        fb.innerHTML = `✗ Incorrect. Answer: ${item.options[item.ans]}`;
+                        fb.className = "feedback incorrect-feedback";
+                    }
+                } else {
+                    fb.innerHTML = `✗ Missed. Answer: ${item.options[item.ans]}`;
+                    fb.className = "feedback incorrect-feedback";
+                }
+            });
+
+            const scoreBox = document.getElementById('sticky-score');
+            const pct = Math.round((score/data.length)*100);
+            scoreBox.innerHTML = `Score: ${score}/${data.length} (${pct}%)`;
+            scoreBox.style.display = 'block';
+            
+            document.getElementById('submit-btn').style.display = 'none';
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
